@@ -1,14 +1,12 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, render_template
 from sqlalchemy import inspect
 from app import db
 
 main_bp = Blueprint("main", __name__)
 
-
 @main_bp.route("/")
 def index():
-    return "<h1>TripMate Skeleton Running</h1><p>Visit <a href='/health'>/health</a> to verify database tables.</p>"
-
+    return render_template("index.html")
 
 @main_bp.route("/health")
 def health():
