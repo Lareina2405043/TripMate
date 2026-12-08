@@ -84,3 +84,45 @@ def calculate_expense_splits(total_amount, split_type, member_inputs):
         raise ValueError("Invalid split type.")
 
     return splits
+def simplify_debts(balances):
+    """
+    balances: list of dicts from compute_member_balances(trip_id)
+              [{"user": User, "paid": Decimal, "owed": Decimal, "net": Decimal}, ...]
+    Returns minimal list of transfers:
+              [{"from_user": User, "to_user": User, "amount": Decimal('0.00')}]
+    """
+    debtors = []   # [ [Decimal_owed_positive, User], ... ]
+    creditors = [] # [ [Decimal_to_receive, User], ... ]
+
+    for b in balances:
+        net = b["net"].quantize(TWO_PLACES)
+        if net < Decimal("0.00"):
+            debtors.append([-net, b["user"]])
+        elif net > Decimal("0.00"):
+            creditors.append([net, b["user"]])
+
+    transfers = []
+    while debtors and creditors:
+        debtors.sort(key=lambda x: x[0], reverse=True)
+        creditors.sort(key=lambda x: x[0], reverse=True)
+
+        debt_amt, debtor = debtors[0]
+        cred_amt, creditor = creditors[0]
+        settle_amt = min(debt_amt, cred_amt).quantize(TWO_PLACES)
+
+        if settle_amt > Decimal("0.00"):
+            transfers.append({
+                "from_user": debtor,
+                "to_user": creditor,
+                "amount": settle_amt,
+            })
+
+        debtors[0][0] -= settle_amt
+        creditors[0][0] -= settle_amt
+
+        if debtors[0][0] <= Decimal("0.00"):
+            debtors.pop(0)
+        if creditors[0][0] <= Decimal("0.00"):
+            creditors.pop(0)
+
+    return transfers
