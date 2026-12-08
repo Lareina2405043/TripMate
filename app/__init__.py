@@ -27,9 +27,11 @@ def create_app():
     from app.routes.main import main_bp
     from app.routes.auth import auth_bp
     from app.routes.trips import trips_bp
+    from app.routes.itinerary import itinerary_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(trips_bp)
+    app.register_blueprint(itinerary_bp)
 
     return app
