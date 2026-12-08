@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">My Trips</h2>
+    <a href="{{ url_for('trips.create_trip') }}" class="btn btn-tripmate">+ Create New Trip</a>
+</div>
+
+{% if trips %}
+<div class="row g-3">
+    {% for trip in trips %}
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <span class="badge bg-secondary text-uppercase mb-2">{{ trip.status }}</span>
+                <h5 class="card-title fw-bold">{{ trip.title }}</h5>
+                <p class="text-muted mb-1">{{ trip.destination }}</p>
+                <p class="small text-muted">{{ trip.start_date }} to {{ trip.end_date }}</p>
+                <p class="fw-semibold">Budget: {{ current_user.home_currency }} {{ trip.total_budget }}</p>
+                <a href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}" class="btn btn-sm btn-tripmate">Open Trip</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white p-5 rounded shadow-sm text-center">
+    <h5>No trips planned yet!</h5>
+    <p class="text-muted">Create your first trip and invite your travel companions.</p>
+    <a href="{{ url_for('trips.create_trip') }}" class="btn btn-tripmate">Plan a Trip</a>
+</div>
+{% endif %}
+{% endblock %}
