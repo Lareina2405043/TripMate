@@ -1,1 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bg-white p-4 rounded shadow-sm mb-4">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <span class="badge bg-secondary text-uppercase">{{ trip.status }}</span>
+            <h2 class="fw-bold mt-1">{{ trip.title }}</h2>
+            <p class="text-muted mb-1">{{ trip.destination }} · {{ trip.start_date }} to {{ trip.end_date }}</p>
+            <p class="fw-semibold">Total Budget: {{ current_user.home_currency }} {{ trip.total_budget }}</p>
+        </div>
+        {% if is_owner %}
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('trips.edit_trip', trip_id=trip.trip_id) }}" class="btn btn-sm btn-outline-primary">Edit Trip</a>
+            <form method="POST" action="{{ url_for('trips.delete_trip', trip_id=trip.trip_id) }}" onsubmit="return confirm('Delete this trip?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
 
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="bg-white p-4 rounded shadow-sm">
+            <h5 class="fw-bold mb-3">Trip Members</h5>
+            <ul class="list-group mb-3">
+                {% for user, member in members %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>{{ user.name }} <small class="text-muted">({{ user.email }})</small></span>
+                    <span class="badge bg-primary">{{ member.role }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+
+            {% if is_owner %}
+            <form method="POST" action="{{ url_for('trips.invite_member', trip_id=trip.trip_id) }}" class="d-flex gap-2">
+                <input type="email" name="email" class="form-control form-control-sm" placeholder="Companion's registered email" required>
+                <button type="submit" class="btn btn-sm btn-tripmate">Invite</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="bg-white p-4 rounded shadow-sm">
+            <h5 class="fw-bold mb-2">Trip Modules</h5>
+            <p class="text-muted small">Upcoming modules attach directly to this workspace:</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-secondary btn-sm" disabled>Itinerary Planner (Week 4)</button>
+                <button class="btn btn-outline-secondary btn-sm" disabled>Category Budgets (Week 5)</button>
+                <button class="btn btn-outline-secondary btn-sm" disabled>Expenses & Splits (Week 6)</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
