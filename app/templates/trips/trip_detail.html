@@ -52,9 +52,12 @@
                 <a href="{{ url_for('budgets.manage_budget', trip_id=trip.trip_id) }}" class="btn btn-tripmate btn-sm">
                     Budget Manager
                 </a>
-                <button class="btn btn-outline-secondary btn-sm" disabled><a href="{{ url_for('expenses.manage_expenses', trip_id=trip.trip_id) }}" class="btn btn-tripmate btn-sm">
-    Expenses & Splits
-</a></button>
+                <a href="{{ url_for('expenses.manage_expenses', trip_id=trip.trip_id) }}" class="btn btn-tripmate btn-sm">
+                    Expenses & Splits
+                </a>
+                <a href="{{ url_for('settlements.settle_up', trip_id=trip.trip_id) }}" class="btn btn-success btn-sm">
+                    Settle Up
+                </a>
             </div>
         </div>
     </div>
