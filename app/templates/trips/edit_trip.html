@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 bg-white p-4 rounded shadow-sm">
+        <h3 class="fw-bold mb-3">Edit Trip</h3>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Trip Title</label>
+                <input type="text" name="title" class="form-control" value="{{ trip.title }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Destination</label>
+                <input type="text" name="destination" class="form-control" value="{{ trip.destination }}" required>
+            </div>
+            <div class="row mb-3">
+                <div class="col">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" name="start_date" class="form-control" value="{{ trip.start_date }}" required>
+                </div>
+                <div class="col">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="end_date" class="form-control" value="{{ trip.end_date }}" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Total Budget ({{ current_user.home_currency }})</label>
+                <input type="number" step="0.01" name="total_budget" class="form-control" value="{{ trip.total_budget }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    {% for st in ['planned', 'ongoing', 'completed'] %}
+                        <option value="{{ st }}" {% if trip.status == st %}selected{% endif %}>{{ st|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-tripmate w-100">Update Trip</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
