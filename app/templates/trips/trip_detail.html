@@ -46,7 +46,9 @@
             <h5 class="fw-bold mb-2">Trip Modules</h5>
             <p class="text-muted small">Upcoming modules attach directly to this workspace:</p>
             <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-outline-secondary btn-sm" disabled>Itinerary Planner (Week 4)</button>
+                <a href="{{ url_for('itinerary.view_itinerary', trip_id=trip.trip_id) }}" class="btn btn-tripmate btn-sm">
+                    Open Itinerary Planner
+                </a>
                 <button class="btn btn-outline-secondary btn-sm" disabled>Category Budgets (Week 5)</button>
                 <button class="btn btn-outline-secondary btn-sm" disabled>Expenses & Splits (Week 6)</button>
             </div>
