@@ -49,7 +49,9 @@
                 <a href="{{ url_for('itinerary.view_itinerary', trip_id=trip.trip_id) }}" class="btn btn-tripmate btn-sm">
                     Open Itinerary Planner
                 </a>
-                <button class="btn btn-outline-secondary btn-sm" disabled>Category Budgets (Week 5)</button>
+                <a href="{{ url_for('budgets.manage_budget', trip_id=trip.trip_id) }}" class="btn btn-tripmate btn-sm">
+                    Budget Manager
+                </a>
                 <button class="btn btn-outline-secondary btn-sm" disabled>Expenses & Splits (Week 6)</button>
             </div>
         </div>
