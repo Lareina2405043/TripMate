@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <a href="{{ url_for('trips.trip_detail', trip_id=trip.trip_id) }}" class="text-decoration-none small">&larr; Back to {{ trip.title }}</a>
+        <h2 class="fw-bold mb-0">Day-Wise Itinerary · {{ trip.destination }}</h2>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Add Activity + Day-by-Day Cards -->
+    <div class="col-lg-7">
+        <div class="bg-white p-3 rounded shadow-sm mb-4">
+            <h5 class="fw-bold mb-3">Add Activity</h5>
+            <form method="POST" class="row g-2">
+                <div class="col-md-3">
+                    <label class="form-label small">Day</label>
+                    <select name="day_no" class="form-select form-select-sm" required>
+                        {% for d in range(1, total_days + 1) %}
+                            <option value="{{ d }}">Day {{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Time</label>
+                    <input type="time" name="time" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small">Activity Title</label>
+                    <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g., Baga Beach Sunset" required>
+                </div>
+                <div class="col-md-9">
+                    <input type="text" name="place" class="form-control form-control-sm" placeholder="Location / Place name (for map pin)">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-tripmate btn-sm w-100">+ Add</button>
+                </div>
+            </form>
+        </div>
+
+        {% for day_no, day_items in days_map.items() %}
+        <div class="bg-white p-3 rounded shadow-sm mb-3">
+            <h5 class="fw-bold text-primary mb-2">Day {{ day_no }}</h5>
+            {% if day_items %}
+                {% for item in day_items %}
+                <div class="border rounded p-2 mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="badge bg-light text-dark border me-1">
+                            {{ item.time.strftime('%H:%M') if item.time else 'Anytime' }}
+                        </span>
+                        <strong>{{ item.title }}</strong>
+                        {% if item.place %}
+                            <div class="small text-muted">📍 {{ item.place }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Reorder (Change Day/Time) & Delete Controls -->
+                    <div class="d-flex align-items-center gap-1">
+                        <form method="POST" action="{{ url_for('itinerary.move_item', trip_id=trip.trip_id, item_id=item.item_id) }}" class="d-flex gap-1">
+                            <select name="day_no" class="form-select form-select-sm" style="width: 85px;">
+                                {% for d in range(1, total_days + 1) %}
+                                    <option value="{{ d }}" {% if d == item.day_no %}selected{% endif %}>Day {{ d }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="time" name="time" class="form-control form-control-sm" style="width: 110px;"
+                                   value="{{ item.time.strftime('%H:%M') if item.time else '' }}">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Move</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('itinerary.delete_item', trip_id=trip.trip_id, item_id=item.item_id) }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">&times;</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted small mb-0">No activities planned for Day {{ day_no }} yet.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Right Column: Interactive OpenStreetMap View -->
+    <div class="col-lg-5">
+        <div class="bg-white p-3 rounded shadow-sm sticky-top" style="top: 1rem;">
+            <h5 class="fw-bold mb-2">Trip Map View</h5>
+            <p class="small text-muted">Pins load automatically from your activity locations.</p>
+            <div id="itinerary-map" style="height: 420px; border-radius: 8px;"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const map = L.map('itinerary-map').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const places = [
+        {% for item in items if item.place %}
+        { day: {{ item.day_no }}, title: {{ item.title|tojson }}, place: {{ item.place|tojson }} },
+        {% endfor %}
+    ];
+
+    async function plotPlaces() {
+        const bounds = [];
+        const queries = places.length ? places : [{ day: 0, title: {{ trip.title|tojson }}, place: {{ trip.destination|tojson }} }];
+
+        for (const p of queries) {
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(p.place)}`);
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    const lat = parseFloat(data[0].lat);
+                    const lon = parseFloat(data[0].lon);
+                    const label = p.day ? `Day ${p.day}: ${p.title} (${p.place})` : `${p.title} – ${p.place}`;
+                    L.marker([lat, lon]).addTo(map).bindPopup(label);
+                    bounds.push([lat, lon]);
+                }
+            } catch (e) {
+                console.warn("Geocode skipped:", p.place);
+            }
+        }
+        if (bounds.length > 0) {
+            map.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
+        }
+    }
+    plotPlaces();
+</script>
+{% endblock %}
