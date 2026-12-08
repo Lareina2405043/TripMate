@@ -28,10 +28,13 @@ def create_app():
     from app.routes.auth import auth_bp
     from app.routes.trips import trips_bp
     from app.routes.itinerary import itinerary_bp
-
+    from app.routes.budgets import budgets_bp
+    
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(trips_bp)
     app.register_blueprint(itinerary_bp)
+    app.register_blueprint(budgets_bp)
+
 
     return app
