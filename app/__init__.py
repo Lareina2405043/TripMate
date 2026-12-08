@@ -30,6 +30,7 @@ def create_app():
     from app.routes.itinerary import itinerary_bp
     from app.routes.budgets import budgets_bp
     from app.routes.expenses import expenses_bp
+    from app.routes.settlements import settlements_bp
     
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -37,6 +38,7 @@ def create_app():
     app.register_blueprint(itinerary_bp)
     app.register_blueprint(budgets_bp)
     app.register_blueprint(expenses_bp)
+    app.register_blueprint(settlements_bp)
 
 
     return app
