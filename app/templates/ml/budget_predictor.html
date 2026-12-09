@@ -1,1 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="bg-white p-4 rounded shadow-sm">
+            <h4 class="fw-bold mb-1">ML Trip Budget Predictor</h4>
+            <p class="text-muted small mb-3">Random Forest model trained on destination tier, duration, group size, and travel style.</p>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label small">Destination Type</label>
+                    <select name="dest_tier" class="form-select form-select-sm">
+                        <option value="1">Domestic / Tier-2 Town</option>
+                        <option value="2" selected>Metro / Popular Hill Station / Goa</option>
+                        <option value="3">International</option>
+                    </select>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small">Number of Days</label>
+                        <input type="number" name="days" min="1" max="30" value="4" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Travellers</label>
+                        <input type="number" name="travellers" min="1" max="20" value="3" class="form-control form-control-sm" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Travel Style</label>
+                    <select name="style" class="form-select form-select-sm">
+                        <option value="1">Budget / Backpacking</option>
+                        <option value="2" selected>Standard / Mid-Range</option>
+                        <option value="3">Luxury / Resort</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-tripmate w-100">Predict Trip Budget</button>
+            </form>
+        </div>
+    </div>
 
+    <div class="col-lg-7">
+        {% if prediction %}
+        <div class="bg-white p-4 rounded shadow-sm">
+            <span class="badge bg-info text-dark mb-2">ML Suggestion (Editable)</span>
+            <h3 class="fw-bold">Estimated Total: INR {{ "%.2f"|format(prediction.total) }}</h3>
+            <p class="text-muted small">Expected range: INR {{ "%.2f"|format(prediction.low) }} – INR {{ "%.2f"|format(prediction.high) }}</p>
+            <hr>
+            <h6 class="fw-bold mb-3">Suggested Category Breakdown</h6>
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>Category</th><th>Suggested Limit (INR)</th></tr>
+                </thead>
+                <tbody>
+                    {% for cat, val in prediction.breakdown.items() %}
+                    <tr><td>{{ cat }}</td><td class="fw-semibold">{{ "%.2f"|format(val) }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="bg-white p-5 rounded shadow-sm text-center text-muted">
+            Fill in your trip parameters on the left to generate a category-wise budget forecast.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
