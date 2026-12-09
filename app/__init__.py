@@ -32,6 +32,7 @@ def create_app():
     from app.routes.expenses import expenses_bp
     from app.routes.settlements import settlements_bp
     from app.routes.reports import reports_bp
+    from app.routes.ml import ml_bp
     
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -41,5 +42,6 @@ def create_app():
     app.register_blueprint(expenses_bp)
     app.register_blueprint(settlements_bp)
     app.register_blueprint(reports_bp)
+    app.register_blueprint(ml_bp)
 
     return app
