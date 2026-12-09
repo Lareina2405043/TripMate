@@ -1,4 +1,3 @@
-cat << 'EOF' > app/ml/train_models.py
 import os
 import joblib
 import numpy as np
@@ -82,4 +81,3 @@ def train_and_save():
 
 if __name__ == "__main__":
     train_and_save()
-EOF
