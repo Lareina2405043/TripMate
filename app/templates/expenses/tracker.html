@@ -45,6 +45,13 @@
                     </div>
                 </div>
 
+                <div class="mb-3">
+                    <label class="form-label small">Expense Note (AI Auto-Categorises)</label>
+                    <input type="text" id="expenseNoteInput" name="note" class="form-control form-control-sm"
+                           placeholder="e.g., Uber to airport, Lunch thali, Zostel stay">
+                    <div id="mlCategoryHint" class="form-text text-primary fw-semibold"></div>
+                </div>
+
                 <div class="row g-2 mb-3">
                     <div class="col-6">
                         <label class="form-label small">Category</label>
@@ -141,5 +148,26 @@ function toggleSplitInputs() {
         }
     });
 }
+</script>
+
+<script>
+let catTimer;
+document.getElementById('expenseNoteInput')?.addEventListener('input', function () {
+    clearTimeout(catTimer);
+    const text = this.value.trim();
+    if (text.length < 3) return;
+    catTimer = setTimeout(async () => {
+        const res = await fetch('/api/ml/categorize', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ description: text })
+        });
+        const data = await res.json();
+        if (data.category_id) {
+            document.querySelector('select[name="category_id"]').value = data.category_id;
+            document.getElementById('mlCategoryHint').textContent = `ML Suggested Category: ${data.category_name}`;
+        }
+    }, 350);
+});
 </script>
 {% endblock %}
